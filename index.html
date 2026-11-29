@@ -3,15 +3,213 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>האתר אינו זמין כרגע</title>
+  <!-- נתיבים כפולים: אם משנים hero.wide.still / hero.tall.still / logo.hero ב-js/content.js צריך לעדכן גם את השורות האלה.
+       כל מסך טוען מראש רק את התמונה שלו (media), והיא הפריים הראשון של הקליפ שמתנגן מעליה. -->
+  <link rel="preload" as="image" href="assets/img/hero-video-poster.jpg" media="(min-width: 820px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/hero-video-poster-tall.jpg" media="not all and (min-width: 820px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/brand/logo-full-light.svg" fetchpriority="high">
+
+  <!-- שער אנימציית הפתיחה. inline וסינכרוני בכוונה: הוא חייב לצבוע את השחור לפני
+       שההירו נצבע, ואותו קוד עצמו מחזיק גם את רשת הביטחון שמנקה אותו. לכן בלי JS
+       שום דבר לא נדרך מלכתחילה, והדף פשוט מוצג כרגיל. -->
   <style>
-    html, body { height: 100%; margin: 0; }
-    body { display: grid; place-items: center; background: #0b0b0b; color: #f2f2f2;
-           font: 400 1.25rem/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; text-align: center; padding: 0 1.5rem; }
+    html.intro-armed { overflow: hidden; }
+    html.intro-armed::before { content: ""; position: fixed; inset: 0; z-index: 300; background: #0b0b0b; }
   </style>
+  <script>
+    (function () {
+      try {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (sessionStorage.getItem("yb-intro") === "seen") return;
+        sessionStorage.setItem("yb-intro", "seen"); // נשמר עכשיו: רענון באמצע הפתיחה לא מנגן אותה שוב
+        var h = document.documentElement;
+        h.classList.add("intro-armed");
+        setTimeout(function () { h.classList.remove("intro-armed"); }, 3000); // js/intro.js לא הגיע
+      } catch (e) { /* אין sessionStorage (גלישה פרטית): מדלגים על הפתיחה ומציגים את הדף */ }
+    })();
+  </script>
+  <title>YAM BARON | Hair Studio — עיצוב שיער, כלות והחלקות</title>
+  <meta name="description" content="YAM BARON Hair Studio: סטודיו בוטיק לעיצוב שיער. עיצוב כלות, תסרוקות לאירועים והחלקות. לתיאום תור בוואטסאפ.">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:site_name" content="YAM BARON | Hair Studio">
+  <meta property="og:title" content="YAM BARON | Hair Studio">
+  <meta property="og:description" content="עיצוב שיער · כלות · החלקות. לתיאום תור בוואטסאפ.">
+  <!-- כתובת האתר כתובה כאן שלוש פעמים וגם בקובץ CNAME שבשורש. check-content נכשל אם הן לא תואמות. -->
+  <link rel="canonical" href="https://yambaron.com/">
+  <meta property="og:image" content="https://yambaron.com/assets/img/hero.jpg">
+  <meta property="og:url" content="https://yambaron.com/">
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="256x256">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Assistant:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <p>האתר אינו זמין כרגע.</p>
+  <a class="skip" href="#services">דלג לתוכן</a>
+
+  <header class="hero" id="top">
+    <div class="hero__media">
+      <!-- DOM order is the paint order here (both absolutely positioned, neither carries a
+           z-index): the still comes first and the clip is stacked above it. The still is the
+           clip's own first frame (hero in js/content.js), so the picture does not change
+           when the clip takes over. .hero__shot carries the slow zoom, so the two layers
+           move as one. -->
+      <div class="hero__shot">
+        <img class="hero__bg" id="hero-img" fetchpriority="high" alt="">
+        <video class="hero__video is-ambient" id="hero-video" muted loop playsinline preload="none"></video>
+      </div>
+    </div>
+    <div class="hero__inner">
+      <img class="hero__logo" id="hero-logo" fetchpriority="high" alt="">
+      <h1 class="sr-only" id="hero-name"></h1>
+      <p class="sr-only" id="hero-sub"></p>
+      <p class="hero__tagline" id="hero-tagline"></p>
+      <p class="hero__text" id="hero-text"></p>
+      <a class="btn btn--wa hero__cta" id="hero-wa" href="#" target="_blank" rel="noopener">לתיאום תור בוואטסאפ</a>
+    </div>
+    <a class="hero__scroll" href="#services" aria-label="גלילה למטה">↓</a>
+  </header>
+
+  <main>
+    <section class="section section--light reveal" id="services">
+      <div class="container">
+        <h2 class="section__title">השירותים</h2>
+        <div class="cards" id="services-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section--paper-1 reveal" id="gallery">
+      <div class="container">
+        <h2 class="section__title">עבודות</h2>
+      </div>
+      <!-- outside the container on purpose: the two rows run from one edge of the screen to the other -->
+      <div class="gallery" id="gallery-grid"></div>
+    </section>
+
+    <section class="section section--light reveal" id="videos">
+      <div class="container">
+        <h2 class="section__title">סרטונים</h2>
+      </div>
+      <!-- outside the container on purpose: the rail runs from one edge of the screen to the other -->
+      <div class="rail" id="videos-rail">
+        <button class="rail__nav rail__nav--prev" id="videos-prev" type="button" aria-label="הסרטונים הקודמים" disabled>›</button>
+        <div class="videos" id="videos-grid"></div>
+        <button class="rail__nav rail__nav--next" id="videos-next" type="button" aria-label="הסרטונים הבאים" disabled>‹</button>
+      </div>
+    </section>
+
+    <section class="section section--dark reveal" id="testimonials">
+      <div class="container">
+        <h2 class="section__title">המלצות</h2>
+        <div class="proof">
+          <div class="proof__wall">
+            <p class="testimonials__empty" id="testimonials-empty">המלצות של לקוחות יעלו כאן בקרוב</p>
+            <div class="testimonials" id="testimonials-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section--ink-1 reveal gift-band" id="gift-band" hidden>
+      <img class="gift-band__img" id="gift-band-img" alt="" loading="lazy">
+      <div class="container gift-band__inner">
+        <p class="gift-band__eyebrow" id="gift-band-eyebrow"></p>
+        <h2 class="gift-band__title" id="gift-band-title"></h2>
+        <button class="btn btn--gold btn--big" id="gift-band-cta" type="button"></button>
+      </div>
+    </section>
+
+    <section class="section section--light reveal" id="about">
+      <div class="container about">
+        <img class="about__img" id="about-img" alt="" loading="lazy">
+        <div class="about__body">
+          <h2 class="section__title" id="about-title"></h2>
+          <div class="about__text" id="about-text"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--paper-1 reveal" id="contact">
+      <div class="container">
+        <!-- one tile: what to do and where to find her on the start side, the map on the other -->
+        <div class="contact">
+          <div class="contact__stack">
+            <h2 class="section__title contact__title">יצירת קשר</h2>
+            <a class="contact__tel" id="contact-tel" href="#"></a>
+            <p class="contact__address" id="contact-address"></p>
+            <a class="btn btn--wa" id="contact-wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>לתיאום תור בוואטסאפ</span></a>
+            <div class="contact__secondary">
+              <a id="contact-ig" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>אינסטגרם</span></a>
+              <a id="contact-waze" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 20 12 16 4 20z"/></svg><span>נווט בוויז</span></a>
+            </div>
+          </div>
+          <div class="contact__map">
+            <iframe id="contact-map" title="מפה: הסטודיו" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <img class="footer__logo" id="footer-logo" alt="">
+    <p><span class="wordmark wordmark--sm" id="footer-name"></span> · <span class="footer__year" id="footer-year"></span></p>
+  </footer>
+
+  <a class="wa-fab" id="wa-fab" href="#" target="_blank" rel="noopener" aria-label="וואטסאפ">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  </a>
+
+  <div class="promo" id="promo" hidden role="dialog" aria-modal="true" aria-labelledby="promo-eyebrow">
+    <div class="promo__card">
+      <button class="promo__close" id="promo-close" type="button" aria-label="סגירה">×</button>
+      <div class="promo__visual" id="promo-visual"><img class="promo__img" id="promo-img" alt="" loading="lazy"></div>
+      <div class="promo__body">
+        <p class="promo__eyebrow" id="promo-eyebrow"></p>
+        <p class="promo__big"><span class="promo__big-num" id="promo-big"></span><span class="promo__big-label" id="promo-big-label"></span></p>
+        <p class="promo__subtitle" id="promo-subtitle"></p>
+        <div class="promo__text" id="promo-text"></div>
+        <p class="promo__highlight" id="promo-highlight"></p>
+        <a class="btn btn--gold promo__cta" id="promo-cta" href="#" target="_blank" rel="noopener"></a>
+        <p class="promo__fine" id="promo-fine"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- גיפט קארד: אותו כרטיס כמו הפופאפ של ההטבה (מחלקות promo__*), נפתח מכפתור הבאנר או מהכתובת ?gift -->
+  <div class="promo promo--gift" id="gift" hidden role="dialog" aria-modal="true" aria-labelledby="gift-title">
+    <div class="promo__card">
+      <button class="promo__close" id="gift-close" type="button" aria-label="סגירה">×</button>
+      <div class="promo__visual promo__visual--photo"><img class="promo__img" id="gift-img" alt="" loading="lazy"></div>
+      <div class="promo__body">
+        <p class="gift__eyebrow" id="gift-eyebrow"></p>
+        <h2 class="gift__title" id="gift-title"></h2>
+        <div class="promo__text" id="gift-text"></div>
+        <p class="gift__closing" id="gift-closing"></p>
+        <a class="btn btn--gold promo__cta" id="gift-cta" href="#" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="תצוגת תמונה">
+    <button class="lightbox__close" id="lightbox-close" type="button" aria-label="סגירה">×</button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" type="button" aria-label="הקודמת">›</button>
+    <img class="lightbox__img" id="lightbox-img" alt="">
+    <button class="lightbox__nav lightbox__nav--next" id="lightbox-next" type="button" aria-label="הבאה">‹</button>
+    <p class="lightbox__count" id="lightbox-count"></p>
+  </div>
+
+  <script src="js/content.js"></script>
+  <script src="js/main.js"></script>
+  <!-- אחרי main.js: הפתיחה נוחתת על לוגו ההירו, וצריך ש-renderHero כבר יציב לו src -->
+  <script src="js/intro.js"></script>
+  <!-- The motion layer: GSAP + ScrollTrigger, then the choreography. Delete these three
+       lines and the page is a static page — every reveal, drift and loop lives here. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+  <script src="js/motion.js"></script>
 </body>
 </html>

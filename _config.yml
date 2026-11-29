@@ -5,7 +5,3 @@ exclude:
   - README.md
   - docs
   - tools
-  # האתר ירד מהאוויר (27.11): התוכן נשאר בריפו אבל לא מתפרסם. להחזרה: git revert של הקומיט הזה.
-  - assets
-  - css
-  - js
